@@ -15,7 +15,11 @@ import { cn } from "@/lib/utils";
 // Mirrors PASSWORD_MIN_LENGTH in the backend (core/security/passwordPolicy.ts).
 const setPasswordSchema = z
   .object({
-    password: z.string().min(8, "Use at least 8 characters"),
+    password: z.string().min(10, "Use at least 10 characters")
+      .refine((value) => /[a-z]/.test(value), "Add a lowercase letter")
+      .refine((value) => /[A-Z]/.test(value), "Add an uppercase letter")
+      .refine((value) => /\d/.test(value), "Add a number")
+      .refine((value) => /[^A-Za-z0-9]/.test(value), "Add a symbol"),
     confirmPassword: z.string().min(1, "Confirm your password"),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -24,12 +28,12 @@ const setPasswordSchema = z
   });
 type SetPasswordValues = z.infer<typeof setPasswordSchema>;
 
-/** Advisory strength rules -- only the 8-character minimum is enforced; the rest guide a stronger choice. */
+/** Live password-strength indicators mirror the backend-enforced complexity rules. */
 function evaluatePassword(password: string) {
   const rules = [
-    { id: "length", label: "At least 8 characters", met: password.length >= 8, required: true },
-    { id: "case", label: "Upper and lower case letters", met: /[a-z]/.test(password) && /[A-Z]/.test(password), required: false },
-    { id: "number", label: "A number or symbol", met: /[\d\W_]/.test(password), required: false },
+    { id: "length", label: "At least 10 characters", met: password.length >= 10, required: true },
+    { id: "case", label: "Upper and lower case letters", met: /[a-z]/.test(password) && /[A-Z]/.test(password), required: true },
+    { id: "number", label: "A number and a symbol", met: /\d/.test(password) && /[^A-Za-z0-9]/.test(password), required: true },
   ];
   const score = password.length === 0 ? 0 : rules.filter((r) => r.met).length + (password.length >= 12 ? 1 : 0);
   const level = score <= 1 ? { label: "Weak", bar: "bg-error", text: "text-error" }

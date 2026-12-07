@@ -8,6 +8,8 @@ export interface Resource {
   fileType: ResourceFileType;
   metaLabel: string; // "12 pages", "58 min", "Interactive"
   downloadUrl: string;
+  streamVideo?: boolean;
+  thumbnailUrl?: string;
 }
 
 export interface FeaturedToolkit {
@@ -16,4 +18,5 @@ export interface FeaturedToolkit {
   title: string;
   description: string;
   downloadUrl: string;
+  streamVideo?: boolean;
 }

@@ -7,6 +7,8 @@ export interface BackendSubscription {
   tier: "pathway" | "plus" | "mentorship";
   status: "active" | "pending" | "cancelled" | "expired";
   endDate: string;
+  commitmentEndDate: string;
+  minimumTermMonths: number;
   cancelled: boolean;
   /** What this member is actually paying -- may differ from current pricing if it changed since they subscribed. */
   amount: number;
@@ -39,7 +41,7 @@ export const subscriptionRepository = {
 
   /** Upgrading, downgrading, or switching billing cycle all go through the same real Stripe Checkout flow as a renewal. */
   async createCheckoutSession(tier: MembershipTier, billingCycle: "monthly" | "annual"): Promise<ApiSuccess<{ checkoutUrl: string }>> {
-    const { data } = await apiClient.post<ApiSuccess<{ checkoutUrl: string }>>("/billing/checkout-session", { tier, billingCycle });
+    const { data } = await apiClient.post<ApiSuccess<{ checkoutUrl: string }>>("/billing/checkout-session", { tier, billingCycle, acceptedMinimumCommitment: true });
     return data;
   },
 };

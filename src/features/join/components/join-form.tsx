@@ -24,6 +24,7 @@ export function JoinForm() {
   const { data: pricing, isLoading: pricingLoading } = usePricing();
 
   const [isPending, setIsPending] = useState(false);
+  const [acceptedCommitment, setAcceptedCommitment] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -46,7 +47,13 @@ export function JoinForm() {
   const selectedTier = watch("tier");
   const billingCycle = watch("billingCycle");
 
+  function termMonths(tier: JoinFormValues['tier'], cycle: JoinFormValues['billingCycle']) { return cycle === 'annual' ? 12 : tier === 'Pathway' ? 4 : tier === 'Plus' ? 6 : 12; }
+  const minimumMonths = termMonths(selectedTier, billingCycle);
+  const selectedBasePrice = pricing?.[selectedTier]?.[billingCycle] ?? 0;
+  const initialCharge = billingCycle === "monthly" ? selectedBasePrice * minimumMonths : selectedBasePrice;
+
   async function onSubmit(values: JoinFormValues) {
+    if (!acceptedCommitment) { setFormError('Please confirm you agree to the minimum commitment before checkout.'); return; }
     setFormError(null);
     setIsPending(true);
     try {
@@ -76,7 +83,7 @@ export function JoinForm() {
               <button
                 key={tier}
                 type="button"
-                onClick={() => setValue("tier", tier)}
+                onClick={() => { setValue("tier", tier); setAcceptedCommitment(false); }}
                 className={cn(
                   "text-left rounded-xl border-2 px-4 py-3.5 transition-colors",
                   isSelected ? "border-orange-500 bg-orange-tint" : "border-border hover:border-sky-300"
@@ -87,7 +94,7 @@ export function JoinForm() {
                   {isSelected && <Check className="h-4 w-4 text-orange-600" />}
                 </div>
                 <p className="text-xs text-text-muted mt-1">
-                  {pricingLoading ? "…" : `${formatAmount(pricing?.[tier].monthly ?? 0)} + VAT/month`}
+                  {pricingLoading ? "…" : `${formatAmount(pricing?.[tier].monthly ?? 0)}/month`}
                 </p>
               </button>
             );
@@ -114,7 +121,7 @@ export function JoinForm() {
           render={({ field }) => (
             <Switch
               checked={field.value === "annual"}
-              onCheckedChange={(checked) => field.onChange(checked ? "annual" : "monthly")}
+              onCheckedChange={(checked) => { field.onChange(checked ? "annual" : "monthly"); setAcceptedCommitment(false); }}
             />
           )}
         />
@@ -132,7 +139,17 @@ export function JoinForm() {
         {errors.email && <p className="text-xs text-error">{errors.email.message}</p>}
       </div>
 
-      <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+      <div className="rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+        <p className="font-semibold">First payment: {pricingLoading ? "calculating…" : `${formatAmount(initialCharge)} + VAT`}</p>
+        <p className="mt-1 text-xs">{billingCycle === "monthly" ? `The minimum ${minimumMonths}-month commitment is collected upfront. Your subscription then renews every ${minimumMonths} months at the current monthly rate.` : "Annual membership is paid upfront and renews annually."}</p>
+      </div>
+
+      <label className="flex items-start gap-3 rounded-xl border border-border p-4 text-sm text-text-secondary">
+        <input type="checkbox" checked={acceptedCommitment} onChange={(e) => setAcceptedCommitment(e.target.checked)} className="mt-1 h-4 w-4 accent-sky-600" required />
+        <span>I understand that {selectedTier} {billingCycle} billing has a minimum commitment of {minimumMonths} months. I agree to this commitment before proceeding to checkout.</span>
+      </label>
+
+      <Button type="submit" size="lg" className="w-full" disabled={isPending || pricingLoading || initialCharge <= 0}>
         {isPending ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />

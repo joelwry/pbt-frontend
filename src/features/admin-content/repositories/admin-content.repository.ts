@@ -170,9 +170,11 @@ function toAdminLesson(item: BackendLessonWithContext): AdminLesson {
     status: statusOf(lesson),
     visibility: tierToVisibility(lesson.access.requiredTier),
     videoUrl: lesson.body?.videoUrl,
-    transcript: lesson.body?.transcript,
+    videoLink: lesson.body?.videoUrl,
+    transcript: lesson.body?.transcript ?? lesson.body?.summary,
     articleHtml: lesson.body?.html,
     fileUrl: lesson.body?.fileUrl,
+    fileLink: lesson.body?.fileUrl,
     questions: lesson.body?.questions ?? [],
   };
 }
@@ -191,12 +193,18 @@ function buildBody(input: AdminLesson): Record<string, unknown> {
   if (kind === "video") {
     body.durationLabel = input.durationLabel;
     body.transcript = input.transcript ?? "";
+    const link = input.videoLink?.trim() || input.videoUrl?.trim();
+    if (link) body.videoUrl = link;
   }
   if (kind === "article") {
     body.readTimeLabel = input.durationLabel;
     body.html = input.articleHtml ?? "";
   }
-  if (kind === "pdf") body.pageCountLabel = input.durationLabel;
+  if (kind === "pdf") {
+    body.pageCountLabel = input.durationLabel;
+    const link = input.fileLink?.trim() || input.fileUrl?.trim();
+    if (link) body.fileUrl = link;
+  }
   if (kind === "quiz") {
     const questions = input.questions ?? [];
     body.questions = questions;

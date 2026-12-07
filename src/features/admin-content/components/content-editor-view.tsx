@@ -45,6 +45,8 @@ const editorSchema = z.object({
   unlockTime: z.string().min(1, "Choose an unlock time"),
   visibility: z.enum(["all", "plus-mentorship", "mentorship"]),
   transcript: z.string().optional(),
+  videoLink: z.string().optional(),
+  fileLink: z.string().optional(),
   articleHtml: z.string().optional(),
   questions: z.array(quizQuestionSchema).optional(),
 });
@@ -64,6 +66,8 @@ function defaultValues(): EditorFormValues {
     unlockTime: "06:00",
     visibility: "all",
     transcript: "",
+    videoLink: "",
+    fileLink: "",
     articleHtml: "",
     questions: [],
   };
@@ -84,6 +88,10 @@ function buildLesson(values: EditorFormValues, moduleLabel: string, status: "Pub
     status,
     visibility: values.visibility as LessonVisibility,
     transcript: values.transcript,
+    videoLink: values.videoLink,
+    videoUrl: values.videoLink,
+    fileLink: values.fileLink,
+    fileUrl: values.fileLink,
     articleHtml: values.articleHtml,
     questions: values.questions as AdminQuizQuestion[] | undefined,
   };
@@ -166,6 +174,8 @@ export function ContentEditorView({ lessonId }: { lessonId: string }) {
         unlockTime: lesson.unlockTime,
         visibility: lesson.visibility,
         transcript: lesson.transcript ?? "",
+        videoLink: lesson.videoLink ?? lesson.videoUrl ?? "",
+        fileLink: lesson.fileLink ?? lesson.fileUrl ?? "",
         articleHtml: lesson.articleHtml ?? "",
         questions: lesson.questions ?? [],
       });
@@ -331,8 +341,10 @@ export function ContentEditorView({ lessonId }: { lessonId: string }) {
             {selectedType === "Video" && (
               <>
                 <div className="space-y-2">
-                  <Label>Video File</Label>
+                  <Label>Upload video or paste a hosted video link</Label>
                   <FileUploadDropzone onFileSelected={setPendingFile} />
+                  <Input id="videoLink" type="url" placeholder="https://... video URL (YouTube, Drive, Bunny, etc.)" {...register("videoLink")} />
+                  <p className="text-xs text-text-muted">Choose a file to upload, or paste an existing hosted link. If both are supplied, the uploaded file takes priority after upload.</p>
                   {!pendingFile && lesson?.videoUrl && (
                     <p className="text-xs text-text-muted">
                       Current video:{" "}
@@ -376,8 +388,10 @@ export function ContentEditorView({ lessonId }: { lessonId: string }) {
 
             {selectedType === "Download" && (
               <div className="space-y-2">
-                <Label>File to Download</Label>
+                <Label>Upload file or paste a hosted file link</Label>
                 <FileUploadDropzone onFileSelected={setPendingFile} />
+                <Input id="fileLink" type="url" placeholder="https://... PDF or document link" {...register("fileLink")} />
+                <p className="text-xs text-text-muted">Choose a file to upload, or paste a link to an existing hosted file.</p>
                 {!pendingFile && lesson?.fileUrl && (
                   <p className="text-xs text-text-muted">
                     Current file:{" "}

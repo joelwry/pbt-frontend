@@ -13,7 +13,7 @@ import { getAccessToken } from "@/lib/access-token-store";
 // browser attach that cookie automatically for members who opted in, while
 // members who didn't simply have no cookie to send.
 export const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api",
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1",
   headers: {
     "Content-Type": "application/json",
   },

@@ -23,6 +23,7 @@ export const joinRepository = {
     const { data } = await apiClient.post<ApiSuccess<CheckoutSessionResult>>("/billing/signup-checkout", {
       ...values,
       referralCode,
+      acceptedMinimumCommitment: true,
     });
     return data;
   },

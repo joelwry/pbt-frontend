@@ -8,7 +8,7 @@ import { getAdminAccessToken } from "@/lib/admin-access-token-store";
  * should import this instead of the member `apiClient`.
  */
 export const adminApiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api",
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1",
   headers: {
     "Content-Type": "application/json",
   },

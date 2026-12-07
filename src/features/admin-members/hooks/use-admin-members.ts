@@ -32,6 +32,11 @@ function useInvalidateMembers() {
   };
 }
 
+export function useOverrideCancellation() {
+  const invalidate = useInvalidateMembers();
+  return useMutation({ mutationFn: ({ id, reason }: { id: string; reason: string }) => adminMembersService.overrideCancellation(id, reason), onSuccess: invalidate });
+}
+
 export function useChangeTier() {
   const invalidate = useInvalidateMembers();
   return useMutation({

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CreditCard, Lock, LockOpen, Trash2, Loader2 } from "lucide-react";
+import { CreditCard, Lock, LockOpen, Trash2, Loader2, ShieldAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +19,7 @@ import {
   useChangeTier,
   useSetPaused,
   useDeactivateAccount,
+  useOverrideCancellation,
 } from "@/features/admin-members/hooks/use-admin-members";
 import { TIER_LABEL } from "@/features/admin-members/tier-labels";
 import type { AdminMemberDetail } from "@/features/admin-members/types";
@@ -37,6 +38,9 @@ export function AdminActionsCard({ member }: { member: AdminMemberDetail }) {
   const { mutate: setPaused, isPending: isTogglingPause } = useSetPaused();
 
   const [deactivateOpen, setDeactivateOpen] = useState(false);
+  const [overrideOpen, setOverrideOpen] = useState(false);
+  const [overrideReason, setOverrideReason] = useState("");
+  const { mutate: overrideCancellation, isPending: isOverriding } = useOverrideCancellation();
   const { mutate: deactivate, isPending: isDeactivating } = useDeactivateAccount();
 
   const isPaused = member.status === "Paused";
@@ -106,7 +110,7 @@ export function AdminActionsCard({ member }: { member: AdminMemberDetail }) {
                 onSuccess: () => {
                   toast({
                     variant: "info",
-                    title: isPaused ? "Membership resumed" : "Membership paused",
+                    title: isPaused ? "Account reactivated" : "Membership paused",
                     description: `${member.fullName}'s access has been ${isPaused ? "restored" : "paused"}.`,
                   });
                 },
@@ -115,8 +119,15 @@ export function AdminActionsCard({ member }: { member: AdminMemberDetail }) {
           }
         >
           {isTogglingPause ? <Loader2 className="h-4 w-4 animate-spin" /> : isPaused ? <LockOpen className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-          {isPaused ? "Resume Membership" : "Pause Membership"}
+          {isPaused ? "Reactivate Account" : "Pause Membership"}
         </Button>
+
+        {member.status === 'Active' && <Dialog open={overrideOpen} onOpenChange={setOverrideOpen}>
+          <DialogTrigger asChild><Button variant="secondary" className="w-full justify-start"><ShieldAlert className="h-4 w-4"/>Override minimum-term lock</Button></DialogTrigger>
+          <DialogContent><DialogHeader><DialogTitle>Override contract cancellation lock?</DialogTitle><DialogDescription>This will stop renewal for {member.fullName} even if their minimum commitment has not ended. The member keeps access through the current paid Stripe period. Record a reason for the audit log.</DialogDescription></DialogHeader>
+          <textarea value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} placeholder="Reason for admin override (required)" className="w-full min-h-24 rounded-lg border border-border p-3 text-sm"/>
+          <div className="flex gap-3 mt-3"><DialogClose asChild><Button variant="secondary" className="flex-1">Cancel</Button></DialogClose><Button variant="danger" className="flex-1" disabled={isOverriding || !overrideReason.trim()} onClick={() => overrideCancellation({ id: member.id, reason: overrideReason }, { onSuccess: () => { setOverrideOpen(false); setOverrideReason(""); toast({ variant: 'success', title: 'Contract lock overridden', description: 'Cancellation has been scheduled at Stripe.' }); } })}>{isOverriding ? <Loader2 className="h-4 w-4 animate-spin"/> : null}Confirm Override</Button></div>
+        </DialogContent></Dialog>}
 
         <Dialog open={deactivateOpen} onOpenChange={setDeactivateOpen}>
           <DialogTrigger asChild>

@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { PBT_DASHBOARD_LINKS } from "@/features/dashboard/dashboard-links";
 
 function FacebookIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -35,7 +36,7 @@ const SOCIALS = [
   { icon: FacebookIcon, label: "Facebook", href: "#" },
   { icon: InstagramIcon, label: "Instagram", href: "#" },
   { icon: LinkedinIcon, label: "LinkedIn", href: "#" },
-  { icon: YoutubeIcon, label: "YouTube", href: "#" },
+  { icon: YoutubeIcon, label: "YouTube", href: PBT_DASHBOARD_LINKS.youtube },
 ];
 
 export function ConnectWithPbtCard() {
@@ -47,16 +48,23 @@ export function ConnectWithPbtCard() {
       </p>
       <div className="flex items-center gap-2.5 mt-4">
         {SOCIALS.map((social) => (
-          <a
+          social.href ? <a
             key={social.label}
             href={social.href}
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label={social.label}
             className="h-9 w-9 rounded-full bg-[#F5F8FA] flex items-center justify-center text-text-secondary hover:bg-sky-tint hover:text-sky-600 transition-colors"
           >
             <social.icon className="h-4 w-4" />
-          </a>
+          </a> : <span key={social.label} title={`${social.label} link coming soon`} aria-label={`${social.label} link coming soon`} className="h-9 w-9 rounded-full bg-[#F5F8FA] flex items-center justify-center text-text-muted opacity-50"><social.icon className="h-4 w-4"/></span>
         ))}
       </div>
+      {PBT_DASHBOARD_LINKS.gettingStartedGuide ? (
+        <a href={PBT_DASHBOARD_LINKS.gettingStartedGuide} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-between rounded-xl border border-sky-100 bg-sky-50 px-3.5 py-3 text-sm font-semibold text-sky-900 hover:bg-sky-100">How to Get Started <span aria-hidden="true">↗</span></a>
+      ) : (
+        <p className="mt-4 rounded-xl bg-[#F5F8FA] px-3.5 py-3 text-xs text-text-muted">The YouTube channel and Getting Started guide will appear here once their links are supplied.</p>
+      )}
     </Card>
   );
 }

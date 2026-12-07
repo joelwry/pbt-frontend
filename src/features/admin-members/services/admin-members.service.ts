@@ -29,6 +29,8 @@ export const adminMembersService = {
     return response.data;
   },
 
+  async overrideCancellation(id: string, reason: string) { return adminMembersRepository.overrideCancellation(id, reason); },
+
   async changeTier(id: string, tier: MembershipTier): Promise<AdminMemberDetail> {
     const response = await adminMembersRepository.changeTier(id, tier);
     return response.data;

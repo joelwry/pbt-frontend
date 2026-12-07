@@ -80,7 +80,7 @@ function ResourceRow({ resource }: { resource: AdminResource }) {
       <td className="py-3.5">
         <div className="flex items-center justify-end gap-1.5">
           <Link
-            href={`/admin/resources/${resource.id}`}
+            href={`/admin/resources/${resource.id}/preview`}
             className="inline-flex items-center justify-center h-8 w-8 rounded-lg hover:bg-[#F5F8FA] text-text-muted hover:text-sky-600"
             aria-label={`View ${resource.title}`}
           >

@@ -17,7 +17,7 @@ export const MEMBERSHIP_TIERS: Record<MembershipTier, TierDefinition> = {
   Pathway: {
     tier: "Pathway",
     label: "Pathway",
-    contractLabel: "No contract · weekly release",
+    contractLabel: "Minimum 4-month contract · weekly release",
     features: ["New content released weekly", "Community access", "Monthly newsletter"],
   },
   Plus: {

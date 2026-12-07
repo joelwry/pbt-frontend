@@ -1,9 +1,7 @@
 "use client";
 
-import { ImageUp } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { MEMBERSHIP_BADGE } from "@/features/session/membership-badge";
 import { useUpdateNotificationPreference } from "@/features/profile/hooks/use-profile";
@@ -23,10 +21,7 @@ export function ProfileSummaryCard({ member }: { member: CurrentMember }) {
         <Badge variant="orange">{badge.label}</Badge>
       </div>
       <p className="text-xs text-text-muted mt-2">Client ID: {member.clientId}</p>
-      <Button variant="secondary" size="sm" className="w-full mt-4">
-        <ImageUp className="h-3.5 w-3.5" />
-        Change Photo
-      </Button>
+      <p className="mt-3 text-xs text-text-muted">Your initials are used as your profile avatar.</p>
     </Card>
   );
 }

@@ -7,7 +7,10 @@ export interface SubscriptionSummary {
   contractLabel: string;
   clientId: string;
   nextBillingLabel: string;
+  commitmentEndLabel: string;
+  commitmentPassed: boolean;
   amountLabel: string;
+  billingCycle?: "monthly" | "annual";
 }
 
 export type InvoiceStatus = "Paid" | "Pending" | "Failed";

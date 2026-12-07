@@ -24,12 +24,14 @@ export interface AdminLesson {
   visibility: LessonVisibility;
   /** Video type only -- set by the upload flow, read-only display. */
   videoUrl?: string;
+  videoLink?: string;
   /** Video type only -- optional written transcript/summary shown under the player. */
   transcript?: string;
   /** Article type only -- the article's own formatted body. */
   articleHtml?: string;
   /** Download type only -- set by the upload flow, read-only display. */
   fileUrl?: string;
+  fileLink?: string;
   /** Quiz type only. */
   questions?: AdminQuizQuestion[];
 }

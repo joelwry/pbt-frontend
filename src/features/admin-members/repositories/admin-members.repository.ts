@@ -60,6 +60,11 @@ export const adminMembersRepository = {
     return data;
   },
 
+  async overrideCancellation(id: string, reason: string): Promise<ApiSuccess<{ cancelled: boolean }>> {
+    const { data } = await adminApiClient.post<ApiSuccess<{ cancelled: boolean }>>(`/admin/subscriptions/members/${id}/cancel-override`, { reason });
+    return data;
+  },
+
   async changeTier(id: string, tier: MembershipTier): Promise<ApiSuccess<AdminMemberDetail>> {
     const { data } = await adminApiClient.patch<ApiSuccess<AdminMemberDetail>>(`/admin/members/${id}/tier`, { tier });
     return data;

@@ -27,8 +27,7 @@ export default function JoinSuccessPage() {
         </div>
         <h1 className="font-display text-xl font-bold text-text-primary mt-4">Payment successful!</h1>
         <p className="text-sm text-text-muted mt-2 max-w-sm mx-auto leading-relaxed">
-          Welcome to Property Business Training. We&apos;ve sent an email with a link to set your password --
-          it can take a minute or two to arrive. Once you&apos;ve set it, you&apos;re ready to sign in.
+          Welcome to Property Business Training. Your membership payment has been confirmed. If the account setup email is delivered, use its link to create your password. If it does not arrive, contact the PBT administrator for a secure setup link.
         </p>
 
         <Button asChild size="lg" className="w-full mt-6">

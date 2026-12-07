@@ -19,23 +19,32 @@ export function LessonBodyRenderer({ body }: { body: LessonBody }) {
   }
 }
 
+function videoEmbedUrl(value: string): { url: string; direct: boolean } {
+  try {
+    const parsed = new URL(value);
+    const host = parsed.hostname.toLowerCase();
+    if (host.includes("drive.google.com")) {
+      const id = parsed.pathname.match(/\/file\/d\/([^/]+)/)?.[1] ?? parsed.searchParams.get("id");
+      if (id) return { url: `https://drive.google.com/file/d/${id}/preview`, direct: false };
+    }
+    if (host.includes("youtube.com") || host === "youtu.be") {
+      const id = host === "youtu.be" ? parsed.pathname.slice(1) : parsed.searchParams.get("v");
+      if (id) return { url: `https://www.youtube-nocookie.com/embed/${id}`, direct: false };
+    }
+    if (host.endsWith("mediadelivery.net")) return { url: value, direct: false };
+    return { url: value, direct: /\.(mp4|webm|ogg)(\?|$)/i.test(parsed.pathname + parsed.search) };
+  } catch { return { url: "", direct: false }; }
+}
+
 function VideoBlock({ body }: { body: Extract<LessonBody, { kind: "video" }> }) {
-  return (
-    <Card className="!p-0 overflow-hidden">
-      <div className="aspect-video bg-linear-to-br from-navy-950 to-navy-900 flex items-center justify-center relative">
-        <div className="h-16 w-16 rounded-full bg-white/15 flex items-center justify-center">
-          <Play className="h-6 w-6 text-white ml-1" fill="currentColor" />
-        </div>
-        <span className="absolute bottom-4 right-4 text-xs font-semibold text-white/80 bg-black/30 rounded-full px-2.5 py-1">
-          {body.durationLabel}
-        </span>
-      </div>
-      <div className="p-6">
-        <h3 className="font-display text-base font-semibold text-text-primary mb-2">Transcript summary</h3>
-        <p className="text-sm text-text-secondary leading-relaxed">{body.transcript}</p>
-      </div>
-    </Card>
-  );
+  const media = body.videoUrl ? videoEmbedUrl(body.videoUrl) : null;
+  const summary = body.summary || body.transcript;
+  return <Card className="!p-0 overflow-hidden">
+    <div className="aspect-video bg-navy-950">
+      {media?.url ? media.direct ? <video src={media.url} controls playsInline className="h-full w-full"/> : <iframe src={media.url} title="Lesson video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen className="h-full w-full border-0"/> : <div className="flex h-full flex-col items-center justify-center gap-2 text-white/80"><Play className="h-10 w-10"/><p className="text-sm">Video link has not been added yet.</p></div>}
+    </div>
+    <div className="p-6"><div className="mb-2 flex items-center justify-between gap-3"><h3 className="font-display text-base font-semibold text-text-primary">Lesson overview</h3><span className="shrink-0 text-xs text-text-muted">{body.durationLabel}</span></div><p className="whitespace-pre-line text-sm leading-relaxed text-text-secondary">{summary || "No written summary has been added for this lesson yet."}</p></div>
+  </Card>;
 }
 
 function ArticleBlock({ body }: { body: Extract<LessonBody, { kind: "article" }> }) {
@@ -50,7 +59,19 @@ function ArticleBlock({ body }: { body: Extract<LessonBody, { kind: "article" }>
   );
 }
 
+function pdfPreviewUrl(value: string): string {
+  try {
+    const parsed = new URL(value);
+    if (parsed.hostname.toLowerCase().includes("drive.google.com")) {
+      const id = parsed.pathname.match(/\/file\/d\/([^/]+)/)?.[1] ?? parsed.searchParams.get("id");
+      if (id) return `https://drive.google.com/file/d/${id}/preview`;
+    }
+  } catch { /* keep the supplied URL for supported same-site URLs */ }
+  return value;
+}
+
 function PdfBlock({ body }: { body: Extract<LessonBody, { kind: "pdf" }> }) {
+  const previewUrl = body.fileUrl ? pdfPreviewUrl(body.fileUrl) : "";
   return (
     <Card>
       <div className="flex items-start gap-4">
@@ -60,12 +81,13 @@ function PdfBlock({ body }: { body: Extract<LessonBody, { kind: "pdf" }> }) {
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold text-text-muted uppercase tracking-wide">{body.pageCountLabel}</p>
           <p className="text-sm text-text-secondary mt-2 leading-relaxed">{body.summary}</p>
-          <Button variant="secondary" size="sm" className="mt-4" asChild>
-            <a href={body.fileUrl} download>
+          {previewUrl && <div className="mt-4 aspect-[4/5] overflow-hidden rounded-xl border border-border bg-slate-50"><iframe src={previewUrl} title="Lesson document preview" className="h-full w-full"/></div>}
+          {body.fileUrl && <Button variant="secondary" size="sm" className="mt-4" asChild>
+            <a href={body.fileUrl} target="_blank" rel="noopener noreferrer">
               <Download className="h-3.5 w-3.5" />
               Download PDF
             </a>
-          </Button>
+          </Button>} 
         </div>
       </div>
     </Card>

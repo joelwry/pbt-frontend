@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
 import { useDashboard } from "@/features/dashboard/hooks/use-dashboard";
@@ -18,6 +19,19 @@ import { FacebookGroupPromoCard } from "@/features/dashboard/components/facebook
 export function DashboardView() {
   const { data, isLoading, isError, refetch } = useDashboard();
   const { data: member } = useCurrentMember();
+  const [greeting, setGreeting] = useState<{ title: string; description: string } | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const hour = new Date().getHours();
+      const firstName = member?.fullName.split(" ")[0] ?? "there";
+      if (hour >= 5 && hour < 12) setGreeting({ title: `Good morning, ${firstName}!`, description: "You’re going to have a great day. Let’s make progress on your property business." });
+      else if (hour >= 12 && hour < 17) setGreeting({ title: `Good afternoon, ${firstName}!`, description: "Keep building momentum. Your next step is waiting for you." });
+      else if (hour >= 17 && hour < 22) setGreeting({ title: `Good evening, ${firstName}!`, description: "A little progress today can make a big difference tomorrow." });
+      else setGreeting({ title: `Working late, ${firstName}?`, description: "Hope you’re not burning it at both ends. Take a moment to look after yourself, too." });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [member?.fullName]);
 
   if (isLoading) {
     return <DashboardSkeleton />;
@@ -35,8 +49,8 @@ export function DashboardView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Welcome back, ${member?.fullName.split(" ")[0] ?? data.memberFirstName}! 👋`}
-        description="Let's keep building your property business and legacy."
+        title={greeting?.title ?? `Welcome back, ${member?.fullName.split(" ")[0] ?? data.memberFirstName}!`}
+        description={greeting?.description ?? "Let's keep building your property business and legacy."}
       />
 
       <StatsRow stats={data.stats} />

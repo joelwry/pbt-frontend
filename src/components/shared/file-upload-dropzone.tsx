@@ -51,13 +51,13 @@ export function FileUploadDropzone({
           <>
             <UploadCloud className="h-6 w-6 text-text-muted" />
             <p className="text-sm font-semibold text-text-primary">Drag file here or click to upload</p>
-            <p className="text-xs text-text-muted">MP4, PDF, DOCX up to 500MB</p>
+            <p className="text-xs text-text-muted">MP4, PDF, DOCX, XLSX, ZIP up to 200MB</p>
           </>
         )}
         <input
           id="lesson-file-upload"
           type="file"
-          accept=".mp4,.pdf,.docx"
+          accept=".mp4,.pdf,.docx,.xlsx,.zip"
           className="sr-only"
           onChange={(e) => handleFiles(e.target.files)}
         />

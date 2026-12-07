@@ -4,6 +4,6 @@ import type { MembershipTier } from "@/features/session/types";
 
 export function useRenewSubscription() {
   return useMutation({
-    mutationFn: (tier: MembershipTier) => renewSubscriptionService.renew(tier),
+    mutationFn: ({ tier, billingCycle }: { tier: MembershipTier; billingCycle: "monthly" | "annual" }) => renewSubscriptionService.renew(tier, billingCycle),
   });
 }

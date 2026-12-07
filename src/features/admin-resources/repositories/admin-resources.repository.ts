@@ -24,6 +24,10 @@ interface BackendAdminResource {
   visibility: BackendTier;
   metaLabel: string;
   fileUrl: string;
+  thumbnailUrl?: string;
+  fileSource?: 'upload' | 'external';
+  storageProvider?: string;
+  fileSize?: number;
 }
 
 function tierToVisibility(tier: BackendTier): ResourceVisibility {
@@ -50,6 +54,10 @@ function toAdminResource(r: BackendAdminResource): AdminResource {
     visibility: tierToVisibility(r.visibility),
     metaLabel: r.metaLabel,
     fileUrl: r.fileUrl,
+    thumbnailUrl: r.thumbnailUrl,
+    fileSource: r.fileSource,
+    storageProvider: r.storageProvider,
+    fileSize: r.fileSize,
   };
 }
 
@@ -62,6 +70,8 @@ function toWritePayload(input: AdminResource) {
     requiredTier: visibilityToTier(input.visibility),
     isDraft: input.status === "Draft",
     metaLabel: input.metaLabel,
+    thumbnailUrl: input.thumbnailUrl || "",
+    ...(input.fileSource === 'external' ? { fileUrl: input.fileUrl, fileSource: 'external' } : {}),
   };
 }
 

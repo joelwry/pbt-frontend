@@ -30,9 +30,9 @@ export interface Lesson {
 }
 
 export type LessonBody =
-  | { kind: "video"; videoUrl: string; durationLabel: string; transcript: string }
-  | { kind: "article"; readTimeLabel: string; html: string }
-  | { kind: "pdf"; pageCountLabel: string; fileUrl: string; summary: string }
+  | { kind: "video"; videoUrl?: string; durationLabel: string; transcript?: string; summary?: string }
+  | { kind: "article"; readTimeLabel: string; html: string; summary?: string }
+  | { kind: "pdf"; pageCountLabel: string; fileUrl?: string; summary: string }
   | { kind: "quiz"; questionCount: number; questions: QuizQuestion[] };
 
 export interface QuizQuestion {

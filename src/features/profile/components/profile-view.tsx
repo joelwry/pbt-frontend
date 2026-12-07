@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile } from "@/features/profile/hooks/use-profile";
 import { useCurrentMember } from "@/features/session/hooks/use-current-member";
 import { PersonalInformationForm } from "@/features/profile/components/personal-information-form";
-import { ProfileSummaryCard, NotificationPreferencesCard } from "@/features/profile/components/profile-sidebar-cards";
+import { ProfileSummaryCard } from "@/features/profile/components/profile-sidebar-cards";
 import { SecurityCard } from "@/features/profile/components/security-card";
 
 export function ProfileView() {
@@ -55,7 +55,6 @@ export function ProfileView() {
         </div>
         <div className="space-y-6">
           <ProfileSummaryCard member={member} />
-          <NotificationPreferencesCard notifications={profile.notifications} />
         </div>
       </div>
     </div>

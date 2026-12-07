@@ -41,7 +41,7 @@ export function SubscriptionActionsCard({
           Download Invoices
         </Button>
 
-        {!subscription.cancelled && (
+        {!subscription.cancelled && subscription.commitmentPassed && (
           <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
             <DialogTrigger asChild>
               <Button variant="ghost" className="w-full justify-start text-error hover:text-error hover:bg-[#FEF2F2]">
@@ -71,6 +71,7 @@ export function SubscriptionActionsCard({
             </DialogContent>
           </Dialog>
         )}
+        {!subscription.cancelled && !subscription.commitmentPassed && <p className="text-xs text-text-muted leading-relaxed">Self-service cancellation unlocks on {subscription.commitmentEndLabel}. Your minimum commitment is still in effect.</p>}
       </div>
     </Card>
   );

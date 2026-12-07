@@ -1,6 +1,5 @@
 "use client";
 
-import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,6 +9,7 @@ import { SubscriptionHeroCard } from "@/features/subscription/components/subscri
 import { SubscriptionActionsCard } from "@/features/subscription/components/subscription-actions-card";
 import { MembershipTiersGrid } from "@/features/subscription/components/membership-tiers-grid";
 import { BillingHistoryTable } from "@/features/subscription/components/billing-history-table";
+import { SubscriptionPageBanner } from "@/features/subscription/components/subscription-page-banner";
 
 export function SubscriptionView() {
   const { data: subscription, isLoading, isError, refetch } = useSubscription();
@@ -18,7 +18,7 @@ export function SubscriptionView() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <PageHeader title="My Subscription" description="Manage your plan, billing and Client ID." />
+        <SubscriptionPageBanner />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Skeleton className="h-44 lg:col-span-2 rounded-[var(--radius-card)]" />
           <Card>
@@ -32,7 +32,7 @@ export function SubscriptionView() {
   if (isError || !subscription) {
     return (
       <div className="space-y-6">
-        <PageHeader title="My Subscription" description="Manage your plan, billing and Client ID." />
+        <SubscriptionPageBanner />
         <ErrorState onRetry={() => refetch()} />
       </div>
     );
@@ -40,12 +40,18 @@ export function SubscriptionView() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My Subscription" description="Manage your plan, billing and Client ID." />
+      <SubscriptionPageBanner />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className="lg:col-span-2">
-          <SubscriptionHeroCard subscription={subscription} />
-        </div>
+      <SubscriptionHeroCard subscription={subscription} />
+
+      <MembershipTiersGrid
+        currentTier={subscription.tier}
+        currentAmountLabel={subscription.amountLabel}
+        currentBillingCycle={subscription.billingCycle}
+      />
+
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_18rem] gap-6 items-start">
+        <BillingHistoryTable />
         <SubscriptionActionsCard
           subscription={subscription}
           onCancelled={() => {
@@ -57,10 +63,6 @@ export function SubscriptionView() {
           }}
         />
       </div>
-
-      <MembershipTiersGrid currentTier={subscription.tier} currentAmountLabel={subscription.amountLabel} />
-
-      <BillingHistoryTable />
     </div>
   );
 }

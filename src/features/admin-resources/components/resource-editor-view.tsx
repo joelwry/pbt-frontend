@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -29,14 +30,16 @@ const editorSchema = z.object({
   description: z.string().min(10, "Add a short description (at least 10 characters)"),
   visibility: z.enum(["all", "plus-mentorship", "mentorship"]),
   status: z.enum(["Published", "Draft"]),
+  fileLink: z.string().url("Enter a valid http(s) URL").or(z.literal("")),
+  thumbnailUrl: z.string().url("Enter a valid image URL").or(z.literal("")),
 });
 type EditorFormValues = z.infer<typeof editorSchema>;
 
 function defaultValues(): EditorFormValues {
-  return { title: "", category: "Template", fileType: "PDF", metaLabel: "", description: "", visibility: "all", status: "Draft" };
+  return { title: "", category: "Template", fileType: "PDF", metaLabel: "", description: "", visibility: "all", status: "Draft", fileLink: "", thumbnailUrl: "" };
 }
 
-function buildResource(values: EditorFormValues, isNew: boolean, resourceId: string, existingEngagement?: string, existingFileUrl?: string): AdminResource {
+function buildResource(values: EditorFormValues, isNew: boolean, resourceId: string, existingEngagement?: string, existingFileUrl?: string, fileSource?: 'upload' | 'external'): AdminResource {
   return {
     id: isNew ? "" : resourceId,
     title: values.title,
@@ -47,7 +50,9 @@ function buildResource(values: EditorFormValues, isNew: boolean, resourceId: str
     description: values.description,
     visibility: values.visibility as ResourceVisibility,
     metaLabel: values.metaLabel,
-    fileUrl: existingFileUrl ?? "",
+    fileUrl: fileSource === "external" ? values.fileLink : (values.fileLink || existingFileUrl || ""),
+    fileSource: values.fileLink ? "external" : fileSource,
+    thumbnailUrl: values.thumbnailUrl,
   };
 }
 
@@ -78,6 +83,8 @@ export function ResourceEditorView({ resourceId }: { resourceId: string }) {
         description: resource.description,
         visibility: resource.visibility,
         status: resource.status,
+        fileLink: resource.fileSource === "external" ? resource.fileUrl : "",
+        thumbnailUrl: resource.thumbnailUrl ?? "",
       });
     }
   }, [resource, reset]);
@@ -93,7 +100,7 @@ export function ResourceEditorView({ resourceId }: { resourceId: string }) {
   }
 
   function handleSave(values: EditorFormValues, forcedStatus: "Published" | "Draft") {
-    saveResource(buildResource({ ...values, status: forcedStatus }, isNew, resourceId, resource?.engagementLabel, resource?.fileUrl), {
+    saveResource(buildResource({ ...values, status: forcedStatus }, isNew, resourceId, resource?.engagementLabel, resource?.fileUrl, resource?.fileSource), {
       onSuccess: async (saved) => {
         await afterSave(saved);
         toast({
@@ -179,6 +186,13 @@ export function ResourceEditorView({ resourceId }: { resourceId: string }) {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="thumbnailUrl">Resource card picture URL (optional)</Label>
+              <Input id="thumbnailUrl" placeholder="https://.../resource-cover.jpg" {...register("thumbnailUrl")} invalid={!!errors.thumbnailUrl} />
+              {errors.thumbnailUrl && <p className="text-xs text-error">{errors.thumbnailUrl.message}</p>}
+              <p className="text-xs text-text-muted">Paste an image link to display a picture on this resource card in the member Resource Library.</p>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
               <textarea
                 id="description"
@@ -190,8 +204,15 @@ export function ResourceEditorView({ resourceId }: { resourceId: string }) {
             </div>
 
             <div className="space-y-2">
-              <Label>Upload File</Label>
+              <Label htmlFor="fileLink">Or paste an existing file/video URL</Label>
+              <Input id="fileLink" placeholder="https://..." {...register("fileLink")} invalid={!!errors.fileLink} />
+              {errors.fileLink && <p className="text-xs text-error">{errors.fileLink.message}</p>}
+              <p className="text-xs text-text-muted">Use this for assets already hosted elsewhere. A pasted external URL is not private storage; access restrictions at that host still apply.</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Upload File (Bunny Storage / Stream when configured)</Label>
               <FileUploadDropzone existingFileName={resource?.fileUrl ? resource.fileUrl.split("/").pop() : undefined} onFileSelected={setPendingFile} />
+              {resource?.fileUrl && <Button type="button" variant="secondary" size="sm" asChild><Link href={`/admin/resources/${resource.id}/preview`}>Preview currently attached file</Link></Button>}
             </div>
           </div>
         </Card>

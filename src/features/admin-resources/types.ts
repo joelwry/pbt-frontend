@@ -14,6 +14,10 @@ export interface AdminResource {
   visibility: ResourceVisibility;
   metaLabel: string; // "12 pages", "58 min", "Interactive"
   fileUrl: string;
+  thumbnailUrl?: string;
+  fileSource?: 'upload' | 'external';
+  storageProvider?: string;
+  fileSize?: number;
 }
 
 export interface AdminResourcesStats {
