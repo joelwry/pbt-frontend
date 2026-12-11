@@ -43,6 +43,8 @@ export function ResourcesView() {
     <div className="space-y-6">
       <PageHeader title="Resources" description="Downloads, templates, guides, worksheets, videos and checklists to support every stage of your journey." />
 
+      {toolkitLoading ? <Skeleton className="h-32 w-full rounded-[var(--radius-card)]" /> : toolkit && <FeaturedToolkitBanner toolkit={toolkit} />}
+
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-white p-1 overflow-x-auto max-w-full">
           {CATEGORIES.map((c) => (
@@ -72,10 +74,8 @@ export function ResourcesView() {
         </div>
       </div>
 
-      {toolkitLoading ? <Skeleton className="h-32 w-full rounded-[var(--radius-card)]" /> : toolkit && <FeaturedToolkitBanner toolkit={toolkit} />}
-
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
           {Array.from({ length: 8 }).map((_, i) => (
             <Card key={i}>
               <Skeleton className="h-11 w-11 rounded-xl" />
@@ -92,7 +92,7 @@ export function ResourcesView() {
         <>
           <div
             className={cn(
-              "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 transition-opacity",
+              "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 transition-opacity",
               isFetching && "opacity-60"
             )}
           >

@@ -16,7 +16,7 @@ import { formatAmount } from "@/features/pricing/services/pricing.service";
 import { MEMBERSHIP_TIERS, TIER_ORDER } from "@/features/membership/tiers";
 import type { MembershipTier } from "@/features/session/types";
 
-const TERMS: Record<MembershipTier, number> = { Pathway: 4, Plus: 6, Mentorship: 12 };
+const TERMS: Record<MembershipTier, number> = { Pathway: 6, Plus: 6, Mentorship: 12 };
 
 export function RenewSubscriptionView() {
   const { member, logout } = useAuth();

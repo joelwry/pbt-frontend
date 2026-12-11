@@ -54,7 +54,7 @@ function toAdminResource(r: BackendAdminResource): AdminResource {
     visibility: tierToVisibility(r.visibility),
     metaLabel: r.metaLabel,
     fileUrl: r.fileUrl,
-    thumbnailUrl: r.thumbnailUrl,
+    thumbnailUrl: r.thumbnailUrl?.startsWith("/assets/resources/") ? r.thumbnailUrl.replace("/assets/resources/", "/resources/") : r.thumbnailUrl,
     fileSource: r.fileSource,
     storageProvider: r.storageProvider,
     fileSize: r.fileSize,
@@ -115,6 +115,17 @@ export const adminResourcesRepository = {
     form.append("file", file);
     const { data } = await adminApiClient.post<ApiSuccess<BackendAdminResource>>(
       `/admin/resources/${resourceId}/upload`,
+      form,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+    return toAdminResource(data.data);
+  },
+
+  async uploadThumbnail(resourceId: string, file: File): Promise<AdminResource> {
+    const form = new FormData();
+    form.append("file", file);
+    const { data } = await adminApiClient.post<ApiSuccess<BackendAdminResource>>(
+      `/admin/resources/${resourceId}/thumbnail`,
       form,
       { headers: { "Content-Type": "multipart/form-data" } }
     );

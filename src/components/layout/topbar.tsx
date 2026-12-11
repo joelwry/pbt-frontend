@@ -21,15 +21,18 @@ export function Topbar() {
   const { logout } = useAuth();
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-end gap-3 h-[76px] px-6 lg:px-8 bg-white shadow-sm-pbt">
+    <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between gap-4 bg-white px-6 shadow-sm-pbt lg:px-8">
+      <p className="shrink-0 font-display text-sm font-bold tracking-[0.18em] text-sky-700 uppercase">
+        PBT Academy
+      </p>
       {isLoading || !member ? (
         <div className="flex items-center gap-3">
-          <Skeleton className="h-8 w-28 rounded-full" />
-          <Skeleton className="h-8 w-32 rounded-full" />
+          <Skeleton className="hidden h-8 w-28 rounded-full sm:block" />
+          <Skeleton className="hidden h-8 w-32 rounded-full sm:block" />
           <Skeleton className="h-10 w-10 rounded-full" />
         </div>
       ) : (
-        <>
+        <div className="flex items-center gap-3">
           <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-1.5">
             <BadgeCheck className="h-3.5 w-3.5 text-sky-600" />
             <span className="text-xs text-text-muted">Client ID</span>
@@ -79,7 +82,7 @@ export function Topbar() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </>
+        </div>
       )}
     </header>
   );

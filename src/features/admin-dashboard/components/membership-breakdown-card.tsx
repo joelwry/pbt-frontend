@@ -31,15 +31,16 @@ export function MembershipBreakdownCard({ breakdown }: { breakdown: MembershipBr
         />
         <ul className="space-y-3 flex-1 min-w-[180px]">
           {breakdown.segments.map((segment) => (
-            <li key={segment.tier} className="flex items-center justify-between gap-3">
+            <li key={segment.tier} tabIndex={0} aria-label={`${segment.label}: ${segment.percent}%`} className="group relative flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-gray-50 focus-within:bg-gray-50">
               <span className="flex items-center gap-2 text-sm text-text-secondary">
                 <span
                   className="h-2.5 w-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: SEGMENT_COLOR[segment.tier] }}
                 />
-                {segment.label}
+                <span className="sr-only">{segment.label}</span>
               </span>
               <span className="text-sm font-semibold text-text-primary">{segment.percent}%</span>
+              <span role="tooltip" className="pointer-events-none absolute bottom-full left-2 z-20 mb-1 max-w-[240px] rounded-md bg-slate-900 px-3 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">{segment.label}</span>
             </li>
           ))}
         </ul>

@@ -15,14 +15,36 @@ interface BackendResource {
   type: ResourceCategory;
   fileType: ResourceFileType;
   metaLabel: string;
+  description?: string;
   fileUrl: string;
   fileSource?: 'upload' | 'external';
   streamVideo?: boolean;
   thumbnailUrl?: string;
 }
 
+
+function resolveThumbnailUrl(value?: string): string {
+  if (!value) return "/resources/default-resource.jpg";
+  // Absolute Bunny CDN / other hosted image URLs are used as-is.
+  if (/^(https?:)?\/\//i.test(value) || value.startsWith("data:")) return value;
+  // Backward compatibility for records seeded before launch artwork moved to Next public/.
+  if (value.startsWith("/assets/resources/")) return value.replace("/assets/resources/", "/resources/");
+  if (value.startsWith("/resources/")) return value;
+  return value.startsWith("/") ? value : `/${value}`;
+}
+
 function toResource(r: BackendResource): Resource {
-  return { id: r._id, title: r.title, category: r.type, fileType: r.fileType, metaLabel: r.metaLabel, downloadUrl: r.fileUrl, streamVideo: r.streamVideo, thumbnailUrl: r.thumbnailUrl };
+  return {
+    id: r._id,
+    title: r.title,
+    category: r.type,
+    fileType: r.fileType,
+    metaLabel: r.metaLabel,
+    description: r.description || "Access this resource from your PBT learning library.",
+    downloadUrl: r.fileUrl,
+    streamVideo: r.streamVideo,
+    thumbnailUrl: resolveThumbnailUrl(r.thumbnailUrl),
+  };
 }
 
 function toFeaturedToolkit(r: BackendResource & { description: string }): FeaturedToolkit {

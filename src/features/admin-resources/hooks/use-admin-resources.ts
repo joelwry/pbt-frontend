@@ -52,3 +52,12 @@ export function useUploadResourceFile() {
       adminResourcesService.uploadFile(resourceId, file),
   });
 }
+
+export function useUploadResourceThumbnail() {
+  const invalidate = useInvalidateResources();
+  return useMutation({
+    mutationFn: ({ resourceId, file }: { resourceId: string; file: File }) =>
+      adminResourcesService.uploadThumbnail(resourceId, file),
+    onSuccess: invalidate,
+  });
+}

@@ -36,12 +36,13 @@ export function MembersByTierCard() {
           />
           <ul className="space-y-3 w-full min-w-0 flex-1">
             {breakdown.segments.map((segment) => (
-              <li key={segment.tier} className="flex min-w-0 items-center justify-between gap-2 flex-wrap">
+              <li key={segment.tier} tabIndex={0} aria-label={`${TIER_LABEL[segment.tier]}: ${segment.percent}%`} className="group relative flex min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-2 hover:bg-gray-50 focus-within:bg-gray-50">
                 <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-text-secondary">
                   <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: SEGMENT_COLOR[segment.tier] }} />
-                  <span className="min-w-0 break-words">{TIER_LABEL[segment.tier]}</span>
+                  <span className="sr-only">{TIER_LABEL[segment.tier]}</span>
                 </span>
                 <span className="text-sm font-semibold text-text-primary shrink-0">{segment.percent}%</span>
+                <span role="tooltip" className="pointer-events-none absolute bottom-full left-2 z-20 mb-1 max-w-[240px] rounded-md bg-slate-900 px-3 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">{TIER_LABEL[segment.tier]}</span>
               </li>
             ))}
           </ul>

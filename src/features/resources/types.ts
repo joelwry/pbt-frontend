@@ -6,7 +6,8 @@ export interface Resource {
   title: string;
   category: ResourceCategory;
   fileType: ResourceFileType;
-  metaLabel: string; // "12 pages", "58 min", "Interactive"
+  metaLabel: string;
+  description: string;
   downloadUrl: string;
   streamVideo?: boolean;
   thumbnailUrl?: string;

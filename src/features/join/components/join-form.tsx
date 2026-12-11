@@ -47,7 +47,7 @@ export function JoinForm() {
   const selectedTier = watch("tier");
   const billingCycle = watch("billingCycle");
 
-  function termMonths(tier: JoinFormValues['tier'], cycle: JoinFormValues['billingCycle']) { return cycle === 'annual' ? 12 : tier === 'Pathway' ? 4 : tier === 'Plus' ? 6 : 12; }
+  function termMonths(tier: JoinFormValues['tier'], cycle: JoinFormValues['billingCycle']) { return cycle === 'annual' ? 12 : tier === 'Pathway' ? 6 : tier === 'Plus' ? 6 : 12; }
   const minimumMonths = termMonths(selectedTier, billingCycle);
   const selectedBasePrice = pricing?.[selectedTier]?.[billingCycle] ?? 0;
   const initialCharge = billingCycle === "monthly" ? selectedBasePrice * minimumMonths : selectedBasePrice;

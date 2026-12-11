@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Save, FileEdit } from "lucide-react";
+import { Loader2, Save, FileEdit, ImagePlus, X } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState } from "@/components/shared/error-state";
 import { Card } from "@/components/ui/card";
@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FileUploadDropzone } from "@/components/shared/file-upload-dropzone";
 import { useToast } from "@/providers/toast-provider";
-import { useAdminResource, useSaveResource, useUploadResourceFile } from "@/features/admin-resources/hooks/use-admin-resources";
+import { useAdminResource, useSaveResource, useUploadResourceFile, useUploadResourceThumbnail } from "@/features/admin-resources/hooks/use-admin-resources";
 import type { AdminResource, AdminResourceCategory, AdminResourceFileType, ResourceVisibility } from "@/features/admin-resources/types";
 
 const CATEGORIES: AdminResourceCategory[] = ["Download", "Template", "Guide", "Worksheet", "Video", "Checklist", "Toolkit"];
@@ -31,7 +31,7 @@ const editorSchema = z.object({
   visibility: z.enum(["all", "plus-mentorship", "mentorship"]),
   status: z.enum(["Published", "Draft"]),
   fileLink: z.string().url("Enter a valid http(s) URL").or(z.literal("")),
-  thumbnailUrl: z.string().url("Enter a valid image URL").or(z.literal("")),
+  thumbnailUrl: z.string().url("Enter a valid image URL").or(z.string().regex(/^\/resources\/[a-z0-9._-]+$/i, "Use a valid PBT artwork path")).or(z.literal("")),
 });
 type EditorFormValues = z.infer<typeof editorSchema>;
 
@@ -63,15 +63,21 @@ export function ResourceEditorView({ resourceId }: { resourceId: string }) {
   const { data: resource, isLoading, isError, refetch } = useAdminResource(resourceId);
   const { mutate: saveResource, isPending } = useSaveResource();
   const { mutateAsync: uploadFile } = useUploadResourceFile();
+  const { mutateAsync: uploadThumbnail } = useUploadResourceThumbnail();
   const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [pendingThumbnail, setPendingThumbnail] = useState<File | null>(null);
+  const [thumbnailPreview, setThumbnailPreview] = useState<string>("");
 
   const {
     register,
     handleSubmit,
+    watch,
     control,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<EditorFormValues>({ resolver: zodResolver(editorSchema), defaultValues: defaultValues() });
+  const watchedThumbnailUrl = watch("thumbnailUrl");
 
   useEffect(() => {
     if (resource) {
@@ -89,7 +95,21 @@ export function ResourceEditorView({ resourceId }: { resourceId: string }) {
     }
   }, [resource, reset]);
 
+  useEffect(() => {
+    if (!pendingThumbnail) { setThumbnailPreview(""); return; }
+    const objectUrl = URL.createObjectURL(pendingThumbnail);
+    setThumbnailPreview(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [pendingThumbnail]);
+
   async function afterSave(saved: AdminResource) {
+    if (pendingThumbnail) {
+      try {
+        await uploadThumbnail({ resourceId: saved.id, file: pendingThumbnail });
+      } catch {
+        toast({ variant: "error", title: "Resource saved, but the cover image upload failed", description: "You can retry by editing the resource and uploading its cover image again." });
+      }
+    }
     if (pendingFile) {
       try {
         await uploadFile({ resourceId: saved.id, file: pendingFile });
@@ -185,11 +205,24 @@ export function ResourceEditorView({ resourceId }: { resourceId: string }) {
               {errors.metaLabel && <p className="text-xs text-error">{errors.metaLabel.message}</p>}
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="thumbnailUrl">Resource card picture URL (optional)</Label>
-              <Input id="thumbnailUrl" placeholder="https://.../resource-cover.jpg" {...register("thumbnailUrl")} invalid={!!errors.thumbnailUrl} />
-              {errors.thumbnailUrl && <p className="text-xs text-error">{errors.thumbnailUrl.message}</p>}
-              <p className="text-xs text-text-muted">Paste an image link to display a picture on this resource card in the member Resource Library.</p>
+            <div className="space-y-3 rounded-xl border border-border p-4">
+              <div className="space-y-1">
+                <Label htmlFor="thumbnailUrl">Resource cover image</Label>
+                <Input id="thumbnailUrl" placeholder="Paste a Bunny CDN or other HTTPS image URL" {...register("thumbnailUrl")} invalid={!!errors.thumbnailUrl} />
+                {errors.thumbnailUrl && <p className="text-xs text-error">{errors.thumbnailUrl.message}</p>}
+                <p className="text-xs text-text-muted">Paste an externally hosted image URL, or upload a JPG, PNG or WebP image. Uploaded images use the backend's configured storage provider.</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-text-primary hover:bg-slate-50">
+                  <ImagePlus className="h-4 w-4" /> Upload cover image
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(event) => setPendingThumbnail(event.target.files?.[0] ?? null)} />
+                </label>
+                {pendingThumbnail && <button type="button" onClick={() => setPendingThumbnail(null)} className="inline-flex items-center gap-1 text-xs text-text-muted hover:text-text-primary"><X className="h-3.5 w-3.5"/>Remove selected</button>}
+                <button type="button" onClick={() => { setPendingThumbnail(null); setValue("thumbnailUrl", ""); }} className="text-xs font-medium text-red-600 hover:underline">Use default image</button>
+              </div>
+              <div className="relative aspect-video max-w-md overflow-hidden rounded-lg border border-border bg-slate-100">
+                  <img src={thumbnailPreview || watchedThumbnailUrl || "/resources/default-resource.jpg"} alt="Resource cover preview" className="h-full w-full object-cover" />
+                </div>
             </div>
 
             <div className="space-y-2">

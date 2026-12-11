@@ -15,7 +15,7 @@ import { MEMBERSHIP_TIERS, TIER_ORDER } from "@/features/membership/tiers";
 import type { MembershipTier } from "@/features/session/types";
 
 type BillingCycle = "monthly" | "annual";
-const TERM_MONTHS: Record<MembershipTier, number> = { Pathway: 4, Plus: 6, Mentorship: 12 };
+const TERM_MONTHS: Record<MembershipTier, number> = { Pathway: 6, Plus: 6, Mentorship: 12 };
 const TIER_ICONS = { Pathway: House, Plus: Rocket, Mentorship: Trophy } as const;
 const TIER_ICON_STYLES = { Pathway: "bg-sky-100 text-sky-700", Plus: "bg-violet-100 text-violet-700", Mentorship: "bg-amber-100 text-amber-700" } as const;
 
